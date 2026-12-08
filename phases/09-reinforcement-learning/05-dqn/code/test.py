@@ -66,7 +66,8 @@ def clone(net):
         "b2": net["b2"][:],
     }
 
-    # def train_step(online, target, batch, gamma, lr):
+
+def train_step(online, target, batch, gamma, lr):
     n_hidden = len(online["b1"])
     n_out = len(online["b2"])
     n_in = len(online["W1"][0])
@@ -115,42 +116,42 @@ def clone(net):
     return total_loss / len(batch)
 
 
-# online = init_net(16, 32, 4, rng)
-# target = clone(online)
-# return_log = []
-# buffer = []
-# step_count = 0
+online = init_net(16, 32, 4, rng)
+target = clone(online)
+return_log = []
+buffer = []
+step_count = 0
 
-# batch_size = 32
+batch_size = 32
 
-# sync_every = 4
+sync_every = 4
 
-# for ep in range(400):
-#     s = (0, 0)
-#     total = 0
-#     epsilon = max(0.05, 1 - ep / 200)
-#     for t in range(50):
-#         a = epsilon_greedy(online, s, rng, epsilon)
+for ep in range(400):
+    s = (0, 0)
+    total = 0
+    epsilon = max(0.05, 1 - ep / 200)
+    for t in range(50):
+        a = epsilon_greedy(online, s, rng, epsilon)
 
-#         s_next, r, done = step(s, ACTIONS[a])
+        s_next, r, done = step(s, ACTIONS[a])
 
-#         total += r
+        total += r
 
-#         buffer.append((s, a, r, s_next, done))
+        buffer.append((s, a, r, s_next, done))
 
-#         if len(buffer) > 2000:
-#             buffer.pop(0)
+        if len(buffer) > 2000:
+            buffer.pop(0)
 
-#         if len(buffer) >= batch_size:
-#             mb = rng.sample(buffer, batch_size)
-#             train_step(online, target, mb, gamma=0.99, lr=0.05)
-#         step_count += 1
-#         if step_count % sync_every == 0:
-#             target = clone(online)
-#         if done:
-#             break
-#         s = s_next
-#     return_log.append(total)
+        if len(buffer) >= batch_size:
+            mb = rng.sample(buffer, batch_size)
+            train_step(online, target, mb, gamma=0.99, lr=0.05)
+        step_count += 1
+        if step_count % sync_every == 0:
+            target = clone(online)
+        if done:
+            break
+        s = s_next
+    return_log.append(total)
 
 online = {
     "W1": [
